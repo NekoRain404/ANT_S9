@@ -1,0 +1,6 @@
+# SPDX-License-Identifier: GPL-2.0-only
+# no external PCAP input is accepted until electrical qualification.
+obj-m := s9_la_external.o
+s9_la_external-y := ddr.o s9_ddr_transaction.o ddr_image.o
+CFLAGS_ddr.o := -DS9_LA_DDR_EXTERNAL
+AFLAGS_ddr_image.o := -DS9_LA_DDR_EXTERNAL_AUDIT

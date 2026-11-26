@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ANT S9 逻辑分析工作台</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script type="module" src="/app.mjs"></script>
+</head>
+<body>
+  <main>
+    <header class="top">
+      <div class="brand">
+        <span class="mark" aria-hidden="true">S9</span>
+        <div><p class="kicker">ANT S9 / ZYNQ INSTRUMENTS</p><h1>逻辑分析工作台</h1></div>
+      </div>
+      <div class="top-actions">
+        <span id="source" class="badge">正在连接采集服务…</span>
+        <a class="jump-capture" href="#capture">采集设置 ↓</a>
+        <button id="example" type="button">I²C 样例</button>
+        <button id="session-open" type="button">打开会话</button>
+        <input id="session-file" type="file" accept=".json,.s9la,application/json" hidden aria-label="选择会话文件">
+      </div>
+    </header>
+    <p id="file-status" class="file-status" role="status" hidden></p>
+    <div class="workspace">
+      <form id="capture" class="panel capture">
+        <div class="panel-heading"><span class="eyebrow">01 / CAPTURE</span><h2>采集设置</h2></div>
+        <button id="acquire" class="primary" type="submit" disabled>采集</button>
+        <p id="status" role="status" aria-live="polite"></p>
+        <fieldset>
+          <legend>启用通道 <output id="lane-count"></output></legend>
+          <div class="presets">
+            <button type="button" data-lanes="8">前 8 路</button>
+            <button type="button" data-lanes="16">前 16 路</button>
+            <button type="button" data-lanes="32">全部 32 路</button>
+          </div>
+          <div id="channels" class="channels"></div>
+        </fieldset>
+        <fieldset>
+          <legend>采样时基</legend>
+          <div class="fields">
+            <label>样本数<input id="length" type="number" min="1" max="1024" value="512" required></label>
+            <label>预触发样本数<input id="pretrigger" type="number" min="0" max="1023" value="128" required></label>
+            <label>采样分频除数<input id="decimation" type="number" min="1" max="65536" value="50" required></label>
+            <div class="rate-box"><span>预计采样率</span><output id="rate" for="decimation"></output></div>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>等值触发</legend>
+          <div class="fields">
+            <label>掩码 (HEX)<input id="trigger-mask" type="text" inputmode="text" pattern="(0[xX])?[0-9a-fA-F]{1,8}" value="0x1" required></label>
+            <label>目标 (HEX)<input id="trigger-value" type="text" inputmode="text" pattern="(0[xX])?[0-9a-fA-F]{1,8}" value="0x1" required></label>
+          </div>
+          <p id="trigger-hint" class="hint">掩码为 0：预填满后触发。</p>
+        </fieldset>
+      </form>
+      <div class="instruments">
+        <section class="panel scope" aria-labelledby="scope-title">
+          <div class="scope-head">
+            <div><span class="eyebrow">02 / TIME DOMAIN</span><h2 id="scope-title">数字波形</h2></div>
+            <div class="exports" aria-label="导出记录">
+              <button id="csv" type="button" disabled>CSV</button>
+              <button id="vcd" type="button" disabled>VCD</button>
+              <button id="session-save" type="button" disabled>保存会话</button>
+            </div>
+          </div>
+          <div class="record"><span id="record-source" class="badge">无采集记录</span><output id="summary">等待采集</output></div>
+          <div class="toolbar">
+            <div class="tools" aria-label="视窗">
+              <button id="zoom-in" type="button" disabled aria-label="放大">＋</button>
+              <button id="zoom-out" type="button" disabled aria-label="缩小">－</button>
+              <button id="fit" type="button" disabled>全览</button>
+              <button id="trigger" type="button" disabled>定位触发</button>
+            </div>
+            <div class="tools" aria-label="选中游标">
+              <button id="marker-a" class="marker" type="button" aria-pressed="true" disabled>游标 A</button>
+              <button id="marker-b" class="marker" type="button" aria-pressed="false" disabled>游标 B</button>
+              <button id="clear-b" type="button" disabled>清除 B</button>
+            </div>
+          </div>
+          <div id="navigator" class="navigator" hidden>
+            <canvas id="overview" aria-hidden="true"></canvas>
+            <label class="pan">视窗平移<input id="pan" type="range" min="0" max="0" value="0" disabled></label>
+            <output id="window-span"></output>
+          </div>
+          <div id="viewport" class="viewport">
+            <div id="empty" class="empty"><span aria-hidden="true">▁▁▔▔▁▔▁</span><strong>还没有波形</strong><p>配置通道开始采集，或打开 I²C 样例体验分析。</p></div>
+            <canvas id="scope-ruler" hidden aria-hidden="true"></canvas>
+            <canvas id="scope" hidden tabindex="0" aria-label="数字波形；用左右键移动当前游标，Shift 加速"></canvas>
+          </div>
+          <div class="readout">
+            <div><span class="metric-label color-a">A / 采样点</span><output id="cursor">—</output><output class="word" id="bus"></output></div>
+            <div><span class="metric-label color-b">B / 采样点</span><output id="cursor-b">—</output><output class="word" id="bus-b"></output></div>
+            <div><span class="metric-label">B − A</span><output id="delta">—</output></div>
+          </div>
+          <p class="hint shortcut">点击波形放置游标，← / → 移动，Shift + 方向键跨 10 点，Home / End 跳到首尾。Ctrl + 滚轮缩放，Shift + 滚轮平移。</p>
+        </section>
+        <section class="panel measurements" aria-labelledby="measurement-title">
+          <div class="panel-heading"><span class="eyebrow">03 / A–B WINDOW</span><h2 id="measurement-title">区间测量</h2></div>
+          <div class="measurements-grid">
+            <label>测量通道<select id="measure-lane" disabled></select></label>
+            <div><span>边沿计数</span><output id="edges">—</output></div>
+            <div><span>高电平占比</span><output id="duty">—</output></div>
+            <div><span>最短高 / 低脉宽</span><output id="min-pulse">—</output></div>
+          </div>
+          <p class="hint">基于 A、B 之间的采样点；脉宽只计入两端边沿都可见的完整脉冲。</p>
+        </section>
+        <section class="panel protocol" aria-labelledby="analysis-title">
+          <div class="panel-heading"><span class="eyebrow">04 / POST-CAPTURE</span><h2 id="analysis-title">I²C 协议分析</h2></div>
+          <div class="analysis-controls">
+            <label>SCL<select id="scl" disabled></select></label>
+            <label>SDA<select id="sda" disabled></select></label>
+            <button id="decode" type="button" disabled>解码</button>
+            <button id="decode-clear" type="button" disabled>清除解码</button>
+            <button id="isolate-lanes" type="button" aria-pressed="false" disabled>仅看 SCL/SDA</button>
+          </div>
+          <p id="decode-status" class="hint" role="status">选择已采集的 SCL / SDA。支持 7 位寻址，不改变硬件触发设置。</p>
+          <div id="event-results" hidden>
+            <div class="event-filter">
+              <label>筛选事件<input id="event-filter" type="search" placeholder="地址、NACK、START…"></label>
+              <output id="event-count"></output>
+            </div>
+            <div class="table-scroll">
+              <table id="events">
+                <thead><tr><th scope="col">采样点</th><th scope="col">时间</th><th scope="col">类型</th><th scope="col">内容 · 点击定位</th></tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+        <details class="panel names" id="names">
+          <summary>通道别名 <span class="hint">用于波形、解码选线与会话</span></summary>
+          <p id="names-status" class="hint" role="status"></p>
+          <div id="name-fields" class="name-fields"></div>
+        </details>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

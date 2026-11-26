@@ -1,0 +1,4 @@
+obj-m := s9_la_ddr.o
+s9_la_ddr-y := ddr.o s9_ddr_transaction.o ddr_image.o
+AFLAGS_ddr_image.o := -Wa,-I$(src)
+$(obj)/ddr_image.o: $(src)/ddr.pcap.bin

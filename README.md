@@ -10,6 +10,7 @@
 
 | 路径 | 内容 |
 | --- | --- |
+| [`logic-analyzer/`](logic-analyzer/) | 独立的 Zynq 逻辑分析仪：Vivado/Vitis、Debian 实板计数器采集、[网页分析工作台](logic-analyzer/software/linux/README.md#using-the-workbench)、CSV/VCD 与会话回放 |
 | [`fpga/`](fpga/) | Vivado 工程生成 Tcl、Zynq PS 配置、引脚与时钟约束、PL RTL 和仿真 |
 | [`linux/`](linux/) | Linux 配置、S9 设备树及 NAND 驱动补丁 |
 | [`boot/`](boot/) | U-Boot 启动脚本、JTAG 引导、板级探针和 NAND RAM 安装器入口 |
@@ -44,7 +45,7 @@ Git 跟踪上表中的源码与文档。`build/` 存放构建工作目录、验�
    ```
 
    每次调用都从冷上电后的 JTAG 启动状态开始；不要从正在运行的 Linux 直接重复执行。可用 `XSDB` 或 `--xsdb` 指定工具路径。
-3. 脚本先在 OCM 运行 SPL，确认 U-Boot SDRAM 为 512 MiB，再向 DDR 下载内核、DTB 和探针。探针不挂载磁盘，只挂虚拟文件系统。验收要求串口报告进入 PID 1、识别 `eth0` 和 MTD 分区，并对 `ping` 返回 `S9 RAM probe: pong`。PL 模式额外验证两路计数每 2 秒各增长约 2。
+3. 脚本先在 OCM 运行 SPL，确认 U-Boot SDRAM 为 512 MiB，再向 DDR 下载内核、DTB 和探针。探针不挂载磁盘，只挂虚拟文件系统。验收要求串口报告进入 PID 1、识别 `eth0` 和 MTD 分区，并对 `ping` 返回 `S9 RAM probe: pong`。PL 模式还检查两路计数变化；旧版 Y3 引脚映射有误，不能用这项检查证明 Y3 正常。
 
 ## Debian SD 启动
 
@@ -57,7 +58,7 @@ fatload mmc 0:1 0x03000000 boot-pl.scr
 source 0x03000000
 ```
 
-PL 用 Y2（K17）和 Y3（P19）的两颗 100 MHz 振荡器各驱动独立的 1 Hz 计数器，通过 50 MHz GP0/AXI GPIO（`0x41200000`）读取。P19 使用非专用时钟布线，有预期的 `PLCK-12` DRC 警告；不把它当作低抖动时钟。PL DTB 仅用于已经配置匹配 bitstream 的启动。
+旧的 PL 诊断通过 50 MHz GP0/AXI GPIO（`0x41200000`）读取两个分频计数器。**它把 Y3 配成 P19，但原理图第 6 页实际连到 N18；Y2 为 K17。** 不要用旧镜像或 `PLCK-12` 豁免来判断 Y3 振荡器是否正常，也不要用它作为采集时钟。见[逻辑分析仪引脚复核](logic-analyzer/docs/PIN-AUDIT.md)。PL DTB 仅用于已经配置匹配 bitstream 的启动。
 
 ## 重建与验收
 

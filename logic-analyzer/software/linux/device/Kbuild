@@ -1,0 +1,5 @@
+obj-m := s9_la_counter.o
+s9_la_counter-y := counter.o la_mmio.o counter_image.o
+# build-counter.sh stages the hash-pinned, PCAP-ordered image in $(src).
+AFLAGS_counter_image.o := -Wa,-I$(src)
+$(obj)/counter_image.o: $(src)/counter.pcap.bin
