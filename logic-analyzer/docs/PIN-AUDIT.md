@@ -150,3 +150,43 @@ presence but cannot show input swing, duty cycle, or jitter.
 At the nominal 200 MS/s profile, assess the two half-cycles separately: DDR
 samples both clock edges, so mean sample spacing alone cannot establish uniform
 5 ns intervals. Until measured, keep the UI and exports marked nominal.
+
+### Checking an R51 oscilloscope export
+
+Use one continuous acquisition with a suitable probe, adequate analog bandwidth
+and real-time sample density. Export raw samples (not the screen, averaged or
+peak-detect trace, or segmented records combined together) with exactly two
+columns and the header `time_s,voltage_v`. Keep the original instrument export
+and record the instrument/probe, attenuation, bandwidth, acquisition settings,
+probe point and ground, PCB revision, fitted Y3 part and VCCO measurement.
+Use the FPGA-side pad of R51, referenced to board ground, not the old P19 route.
+
+From the repository root, compare the record with board-specific, reviewed limits:
+
+```sh
+python3 logic-analyzer/tools/check-clock-trace.py r51-raw.csv r51-limits.json > r51-report.json
+```
+
+`r51-limits.json` is a JSON object with all these keys; there are no default
+thresholds or assumed oscillator characteristics:
+
+| Keys | Meaning |
+|---|---|
+| `min_voltage_v`, `max_voltage_v` | Allowed observed extrema, including overshoot and undershoot. |
+| `vil_max_v`, `switching_v`, `vih_min_v` | Logic-low/high plateau bounds and the intermediate voltage used to interpolate crossing times. |
+| `period_min_ns`, `period_max_ns` | Limits checked independently for both rising-to-rising and falling-to-falling intervals. |
+| `half_cycle_min_ns`, `half_cycle_max_ns` | Limits applied independently to each observed high and low half-cycle. |
+| `max_period_pk_pk_ns` | Maximum observed max-minus-min spread per edge polarity; this is finite-record period jitter, not integrated phase jitter. |
+| `max_sample_gap_ns`, `min_cycles_per_polarity` | Maximum adjacent acquisition sample spacing (at most a quarter of the allowed minimum half-cycle) and minimum number of complete periods of each polarity. |
+
+Use limits appropriate to the fitted oscillator, FPGA clock input and intended
+5 ns DDR timebase, with measurement uncertainty accounted for. The report
+binds the exact input and limits files by SHA-256. Exit `0` means this trace
+is inside the supplied limits, `1` means the trace did not meet them, and `2`
+means the input is invalid or undersampled. Reports ignore the first and last
+partial half-cycle and check each complete half-cycle for at least two
+consecutive samples on the qualified side of VIL or VIH. The analyzer cannot
+see transients between scope samples or authenticate where data was acquired.
+A passing report is one item of bench evidence; it **does not** replace rail,
+connector, front-end, or physical input timing checks and never authorizes PL
+activation by itself.
