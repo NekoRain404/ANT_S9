@@ -1,0 +1,33 @@
+# Local builds, flash images, recovery backups, logs, and board credentials.
+/build/
+/out/
+
+# External reference material kept beside the project.
+/REF/
+/images/
+/S9_SCH.pdf
+
+# Vivado and simulation output.
+.Xil/
+*.jou
+*.wdb
+*.xpr
+*.runs/
+*.cache/
+*.gen/
+*.hw/
+*.ip_user_files/
+*.sim/
+xsim.dir/
+
+# Python caches and local tooling.
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+
+# Local logs, environment files, and credentials.
+*.log
+.env
+.env.*
+serial-password.txt

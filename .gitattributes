@@ -1,0 +1,2 @@
+# Unified diff context lines have a leading space, including blank and tab-indented lines.
+linux/patches/*.patch whitespace=-blank-at-eol,-space-before-tab

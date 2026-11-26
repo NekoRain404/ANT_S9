@@ -1,0 +1,30 @@
+// SPDX-License-Identifier: GPL-2.0-only
+/dts-v1/;
+#include "s9-base.dtsi"
+
+/ {
+	compatible = "bitmain,antminer-s9-debian-nand", "bitmain,antminer-s9", "xlnx,zynq-7000";
+};
+
+&s9_nand {
+	nand-ecc-engine = <&s9_nand>;
+	nand-ecc-algo = "bch";
+	nand-ecc-strength = <4>;
+	nand-ecc-step-size = <512>;
+	partitions {
+		partition@0 {
+			label = "factory-boot";
+			reg = <0 0x02000000>;
+			read-only;
+		};
+		partition@2000000 {
+			label = "rootfs";
+			reg = <0x02000000 0x09000000>;
+		};
+		partition@b000000 {
+			label = "factory-upgrade";
+			reg = <0x0b000000 0x05000000>;
+			read-only;
+		};
+	};
+};

@@ -1,0 +1,26 @@
+--- a/drivers/mtd/nand/raw/pl35x-nand-controller.c
++++ b/drivers/mtd/nand/raw/pl35x-nand-controller.c
+@@ -1075,7 +1075,11 @@
+ 
+ 	chip = &plnand->chip;
+ 	chip->options = NAND_BUSWIDTH_AUTO | NAND_USES_DMA | NAND_NO_SUBPAGE_WRITE;
+-	chip->bbt_options = NAND_BBT_USE_FLASH;
++	/* A first boot must never create or update an on-flash BBT. */
++	if (of_machine_is_compatible("bitmain,antminer-s9"))
++		chip->options |= NAND_SKIP_BBTSCAN;
++	else
++		chip->bbt_options = NAND_BBT_USE_FLASH;
+ 	chip->controller = &nfc->controller;
+ 	mtd = nand_to_mtd(chip);
+ 	mtd->dev.parent = nfc->dev;
+@@ -1093,6 +1097,10 @@
+ 	if (ret)
+ 		return ret;
+ 
++	/* Fail closed even if fixed partition parsing falls back to the master. */
++	if (of_machine_is_compatible("bitmain,antminer-s9"))
++		mtd->flags &= ~MTD_WRITEABLE;
++
+ 	ret = mtd_device_register(mtd, NULL, 0);
+ 	if (ret) {
+ 		nand_cleanup(chip);

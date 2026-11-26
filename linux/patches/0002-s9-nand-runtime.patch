@@ -1,0 +1,47 @@
+--- a/drivers/mtd/nand/raw/pl35x-nand-controller.c
++++ b/drivers/mtd/nand/raw/pl35x-nand-controller.c
+@@ -1045,6 +1045,15 @@
+ 	return 0;
+ }
+ 
++/* Also provide a safe fallback if fixed-partitions parsing fails. */
++static const struct mtd_partition s9_nand_parts[] = {
++	{ .name = "factory-boot", .offset = 0, .size = 0x02000000,
++	  .mask_flags = MTD_WRITEABLE },
++	{ .name = "rootfs", .offset = 0x02000000, .size = 0x09000000 },
++	{ .name = "factory-upgrade", .offset = 0x0b000000, .size = 0x05000000,
++	  .mask_flags = MTD_WRITEABLE },
++};
++
+ static int pl35x_nand_chip_init(struct pl35x_nandc *nfc,
+ 				struct device_node *np)
+ {
+@@ -1097,11 +1106,23 @@
+ 	if (ret)
+ 		return ret;
+ 
+-	/* Fail closed even if fixed partition parsing falls back to the master. */
+-	if (of_machine_is_compatible("bitmain,antminer-s9"))
+-		mtd->flags &= ~MTD_WRITEABLE;
+-
+-	ret = mtd_device_register(mtd, NULL, 0);
++	if (of_machine_is_compatible("bitmain,antminer-s9-debian-nand")) {
++		/* Never expose a writable master or silently downgrade ECC. */
++		if (IS_ENABLED(CONFIG_MTD_PARTITIONED_MASTER) ||
++		    mtd->size != 0x10000000 || mtd->erasesize != 0x20000 ||
++		    mtd->writesize != 2048 || mtd->oobsize != 64 ||
++		    chip->ecc.engine_type != NAND_ECC_ENGINE_TYPE_ON_DIE ||
++		    mtd->ecc_strength != 4 || mtd->ecc_step_size != 512) {
++			nand_cleanup(chip);
++			return -EINVAL;
++		}
++		ret = mtd_device_register(mtd, s9_nand_parts,
++					  ARRAY_SIZE(s9_nand_parts));
++	} else {
++		if (of_machine_is_compatible("bitmain,antminer-s9"))
++			mtd->flags &= ~MTD_WRITEABLE;
++		ret = mtd_device_register(mtd, NULL, 0);
++	}
+ 	if (ret) {
+ 		nand_cleanup(chip);
+ 		return ret;

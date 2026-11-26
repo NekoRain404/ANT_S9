@@ -1,0 +1,24 @@
+[Unit]
+Description=Antminer S9 local telemetry API
+After=local-fs.target
+Before=nginx.service
+
+[Service]
+Type=simple
+ExecStart=/usr/local/sbin/s9-board-api
+Restart=on-failure
+RestartSec=2s
+User=root
+Group=root
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectHome=yes
+ProtectSystem=full
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+RestrictSUIDSGID=yes
+RestrictAddressFamilies=AF_INET AF_NETLINK
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

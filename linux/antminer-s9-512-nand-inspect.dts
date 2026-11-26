@@ -1,0 +1,7 @@
+// SPDX-License-Identifier: GPL-2.0-only
+/dts-v1/;
+#include "s9-base.dtsi"
+
+&s9_nand {
+	nand-ecc-engine = <&s9_nand>;
+};

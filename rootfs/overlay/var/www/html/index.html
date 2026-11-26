@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0a1019">
+  <title>S9 · 设备控制台</title>
+  <link rel="stylesheet" href="/assets/console.css">
+  <script src="/assets/console.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#overview" aria-label="S9 控制台首页">
+        <span class="brand-mark"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M8 9h24v22H8zM13 14h14M13 20h14M13 26h8"/><path d="M4 14H2m36 0h-2M4 26H2m36 0h-2"/></svg></span>
+        <span><b>ANT<span class="brand-accent">·</span>S9</b><small>DEVICE CONSOLE</small></span>
+      </a>
+      <div class="side-label">设备管理</div>
+      <nav class="main-nav" aria-label="主导航">
+        <a class="nav-link active" href="#overview" data-page="overview"><span class="nav-icon">◫</span>运行总览</a>
+        <a class="nav-link" href="#hardware" data-page="hardware"><span class="nav-icon">⌘</span>硬件面板</a>
+        <a class="nav-link" href="#diagnostics" data-page="diagnostics"><span class="nav-icon">⌁</span>诊断信息</a>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="mini-board"><span class="pulse-dot"></span><div><b>ANT S9</b><small id="side-state">正在连接设备…</small></div><span class="mini-arrow">↗</span></div>
+        <div class="side-foot"><span>LOCAL NETWORK</span><span class="lock-icon">◈</span></div>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div class="breadcrumbs"><span>设备</span><i>/</i><b id="crumb-title">运行总览</b></div>
+        <div class="top-actions">
+          <div class="connection"><span class="status-dot" id="connection-dot"></span><span id="connection-label">连接中</span></div>
+          <span class="top-divider"></span>
+          <button class="icon-button" id="refresh-button" title="立即刷新" aria-label="立即刷新">⟳</button>
+          <span class="clock" id="clock">--:--:--</span>
+          <span class="avatar">S9</span>
+        </div>
+      </header>
+
+      <div class="page-wrap">
+        <section class="page active" id="page-overview">
+          <div class="page-heading">
+            <div><div class="eyebrow"><span class="eyebrow-line"></span>硬件运行状态</div><h1>设备总览<span class="heading-period">/ OVERVIEW</span></h1><p class="subtitle">实时查看板卡运行状态、网络连接和存储健康。</p></div>
+            <div class="heading-right"><span class="updated-label">最后同步 <b id="last-updated">--</b></span><button class="button button-quiet" id="refresh-main"><span>⟳</span> 刷新数据</button></div>
+          </div>
+
+          <div class="hero-row">
+            <article class="hero-card">
+              <div class="hero-top"><div class="device-symbol"><svg viewBox="0 0 56 56" aria-hidden="true"><rect x="9" y="10" width="38" height="36" rx="5"/><path d="M17 19h22M17 25h22M17 31h13M17 37h16M5 18H3m50 0h-2M5 38H3m50 0h-2"/><circle cx="39" cy="37" r="2"/></svg></div><span class="pill pill-live"><span class="pulse-dot"></span>在线运行</span></div>
+              <div class="hero-title" id="board-name">Antminer S9</div><div class="hero-sub" id="board-model">Xilinx Zynq-7010 · 512 MiB</div>
+              <div class="hero-divider"></div>
+              <div class="hero-meta"><div><span>系统版本</span><b id="hero-version">Debian 13 · Linux 6.18</b></div><div class="uptime"><span>连续运行</span><b id="uptime">--</b></div></div>
+              <div class="hero-watermark">S9</div>
+            </article>
+            <article class="metric-card memory-card">
+              <div class="metric-top"><div class="metric-icon cyan">▤</div><span class="metric-kicker">SYSTEM MEMORY</span><span class="card-menu">•••</span></div>
+              <div class="metric-label">内存使用</div><div class="metric-main"><strong id="memory-used">--</strong><span id="memory-total">/ -- MiB</span></div>
+              <div class="progress-track"><span id="memory-bar" class="progress-fill cyan-fill"></span></div>
+              <div class="metric-foot"><span><i class="legend-dot cyan-dot"></i>已用 <b id="memory-percent">--</b></span><span>可用 <b id="memory-available">--</b></span></div>
+            </article>
+            <article class="metric-card load-card">
+              <div class="metric-top"><div class="metric-icon violet">⌁</div><span class="metric-kicker">SYSTEM LOAD</span><span class="card-menu">•••</span></div>
+              <div class="metric-label">系统负载 <span class="muted">(1 分钟)</span></div><div class="metric-main"><strong id="load-value">--</strong><span class="load-unit">load avg</span></div>
+              <div class="spark-wrap"><svg class="sparkline" viewBox="0 0 300 44" preserveAspectRatio="none" aria-label="系统负载趋势"><path class="spark-fill violet-fill-bg" id="load-area" d=""/><path class="spark-path violet-path" id="load-line" d=""/></svg></div>
+              <div class="metric-foot"><span><i class="legend-dot violet-dot"></i>最近采样</span><span>CPU · ARMv7</span></div>
+            </article>
+          </div>
+
+          <div class="section-title"><div><h2>系统资源</h2><p>核心服务与底层设备状态</p></div><span class="live-caption"><i class="pulse-dot"></i>每 3 秒自动更新</span></div>
+          <div class="status-grid">
+            <article class="status-card"><div class="status-head"><span class="status-icon cpu-icon">⌘</span><span class="tiny-label">PROCESSOR</span><span class="state-tag state-ok" id="cpu-tag">正常</span></div><div class="status-name">处理器</div><div class="status-value" id="cpu-value">ARM Cortex-A9</div><div class="status-note">Zynq-7010 · 双核 ARMv7</div><div class="card-bottom"><span>系统负载</span><b id="load-small">--</b></div></article>
+            <article class="status-card"><div class="status-head"><span class="status-icon net-icon">⌁</span><span class="tiny-label">NETWORK</span><span class="state-tag state-ok" id="network-tag">检测中</span></div><div class="status-name">以太网</div><div class="status-value network-ip mono" id="network-ip">--</div><div class="status-note"><span id="network-iface">end0</span> <span class="separator">·</span> <span id="network-speed">--</span></div><div class="card-bottom"><span>MAC 地址</span><b class="mono" id="mac-address">--</b></div></article>
+            <article class="status-card"><div class="status-head"><span class="status-icon flash-icon">▤</span><span class="tiny-label">NAND STORAGE</span><span class="state-tag state-ok" id="nand-tag">检测中</span></div><div class="status-name">板载 NAND</div><div class="status-value" id="nand-state">UBIFS 已挂载</div><div class="status-note">根卷 <span class="mono">ubi0:rootfs</span></div><div class="card-bottom"><span>MTD 分区</span><b id="nand-mtd">--</b></div></article>
+            <article class="status-card"><div class="status-head"><span class="status-icon web-icon">◎</span><span class="tiny-label">WEB SERVICE</span><span class="state-tag state-ok" id="web-tag">在线</span></div><div class="status-name">Web 服务</div><div class="status-value">Nginx</div><div class="status-note">本地设备控制台</div><div class="card-bottom"><span>访问方式</span><b class="mono">HTTP · :80</b></div></article>
+          </div>
+
+          <div class="bottom-grid">
+            <article class="panel trend-panel"><div class="panel-heading"><div><h2>内存趋势</h2><p>最近 60 秒的可用内存变化</p></div><span class="panel-badge">LIVE</span></div><div class="chart-area"><div class="chart-y"><span>512</span><span>384</span><span>256</span><span>128</span><span>0 MiB</span></div><svg viewBox="0 0 720 170" preserveAspectRatio="none" class="memory-chart"><path class="chart-grid" d="M0 12H720M0 48H720M0 84H720M0 120H720M0 156H720"/><path class="memory-area" id="memory-area" d=""/><path class="memory-line" id="memory-line" d=""/></svg></div><div class="chart-x"><span id="chart-oldest">60 秒前</span><span>30 秒前</span><span>现在</span></div></article>
+            <article class="panel led-panel"><div class="panel-heading"><div><h2>状态指示灯</h2><p>板载 GPIO LED · 安全控制</p></div><a href="#hardware" class="text-link" data-page="hardware">管理 <span>→</span></a></div><div class="led-preview"><span class="led-orb led-red" id="preview-red"></span><div><b>红色状态灯</b><small>STATUS · RED</small></div><span class="led-state" id="preview-red-label">读取中</span></div><div class="led-preview"><span class="led-orb led-green" id="preview-green"></span><div><b>绿色状态灯</b><small>STATUS · GREEN</small></div><span class="led-state" id="preview-green-label">读取中</span></div><div class="led-preview"><span class="led-orb led-d2" id="preview-d2"></span><div><b>D2 指示灯</b><small>BOARD · D2</small></div><span class="led-state" id="preview-d2-label">读取中</span></div></article>
+          </div>
+          <footer class="page-footer"><span>ANT·S9 DEVICE CONSOLE <i>•</i> RUNNING ON DEVICE</span><span>Debian GNU/Linux <b id="footer-debian">13</b> <i>·</i> <b id="footer-kernel">Linux</b></span></footer>
+        </section>
+
+        <section class="page" id="page-hardware">
+          <div class="page-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span>硬件交互</div><h1>硬件面板<span class="heading-period">/ HARDWARE</span></h1><p class="subtitle">控制设备树中明确声明的板载状态指示灯，不开放任意 GPIO。</p></div></div>
+          <div class="notice"><span class="notice-icon">ⓘ</span><div><b>安全控制范围</b><p>仅控制 ANT S9 设备树定义的三颗 LED。按钮操作即时生效；页面离开不会改变灯状态。</p></div></div>
+          <div class="hardware-grid">
+            <article class="hardware-card"><div class="hw-card-top"><div class="hw-led large-led led-red" id="hw-red"></div><span class="hw-index">LED · 01</span></div><h2>红色状态灯</h2><p>系统状态 / STATUS RED</p><div class="hw-meta"><span>设备节点</span><code>s9:red:status</code></div><div class="hw-control"><span class="hw-current" id="hw-red-state">当前状态读取中</span><button class="toggle" data-led="s9:red:status" aria-pressed="false"><span></span></button></div></article>
+            <article class="hardware-card"><div class="hw-card-top"><div class="hw-led large-led led-green" id="hw-green"></div><span class="hw-index">LED · 02</span></div><h2>绿色状态灯</h2><p>系统状态 / STATUS GREEN</p><div class="hw-meta"><span>设备节点</span><code>s9:green:status</code></div><div class="hw-control"><span class="hw-current" id="hw-green-state">当前状态读取中</span><button class="toggle" data-led="s9:green:status" aria-pressed="false"><span></span></button></div></article>
+            <article class="hardware-card"><div class="hw-card-top"><div class="hw-led large-led led-d2" id="hw-d2"></div><span class="hw-index">LED · 03</span></div><h2>D2 绿色指示灯</h2><p>板载 LED / BOARD D2</p><div class="hw-meta"><span>设备节点</span><code>s9:green:d2</code></div><div class="hw-control"><span class="hw-current" id="hw-d2-state">当前状态读取中</span><button class="toggle" data-led="s9:green:d2" aria-pressed="false"><span></span></button></div></article>
+          </div>
+          <div class="panel hardware-info"><div class="panel-heading"><div><h2>GPIO 控制说明</h2><p>接口通过内核 LED class 驱动访问</p></div><span class="state-tag state-ok">受限 API</span></div><div class="info-row"><span>控制方式</span><b>Linux LED class · brightness (0 / 1)</b></div><div class="info-row"><span>设备树状态灯引脚</span><b class="mono">GPIO 37 · GPIO 38 · GPIO 15</b></div><div class="info-row"><span>访问安全</span><b>仅回环 API 接收 allowlist 控制指令</b></div></div>
+        </section>
+
+        <section class="page" id="page-diagnostics">
+          <div class="page-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span>系统信息</div><h1>诊断信息<span class="heading-period">/ DIAGNOSTICS</span></h1><p class="subtitle">查看内核、网络、存储挂载和系统运行参数。</p></div><div class="heading-right"><button class="button button-quiet" id="copy-diagnostics">▣ 复制诊断摘要</button></div></div>
+          <div class="diagnostic-grid"><article class="panel diagnostic-panel"><div class="panel-heading"><div><h2>系统信息</h2><p>软件栈与运行时间</p></div></div><div class="info-row"><span>设备型号</span><b id="diag-board">ANT S9 / Zynq-7010</b></div><div class="info-row"><span>Debian</span><b id="diag-debian">--</b></div><div class="info-row"><span>Linux 内核</span><b class="mono" id="diag-kernel">--</b></div><div class="info-row"><span>系统运行时间</span><b id="diag-uptime">--</b></div><div class="info-row"><span>系统负载</span><b class="mono" id="diag-load">--</b></div></article>
+          <article class="panel diagnostic-panel"><div class="panel-heading"><div><h2>接口与存储</h2><p>实时设备状态</p></div></div><div class="info-row"><span>网络接口</span><b id="diag-interface">--</b></div><div class="info-row"><span>接口状态 / 速率</span><b id="diag-link">--</b></div><div class="info-row"><span>IPv4 地址</span><b class="mono" id="diag-ip">--</b></div><div class="info-row"><span>MAC 地址</span><b class="mono" id="diag-mac">--</b></div><div class="info-row"><span>根文件系统</span><b class="mono">ubi0:rootfs · UBIFS</b></div><div class="info-row"><span>UBI 对应 MTD</span><b id="diag-mtd">--</b></div></article></div>
+          <article class="panel runtime-panel"><div class="panel-heading"><div><h2>运行状态快照</h2><p>当前浏览器采样窗口 · 最近 60 秒</p></div><span class="panel-badge">LOCAL</span></div><div class="snapshot" id="snapshot"><div class="snapshot-empty">等待第一次状态采样…</div></div></article>
+          <div class="safety-note"><span>◈</span>此控制台不执行任意命令、不暴露 shell，也不提供远程擦写、重启或原始 GPIO 操作。</div>
+        </section>
+      </div>
+    </main>
+  </div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

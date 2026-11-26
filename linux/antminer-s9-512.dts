@@ -1,0 +1,4 @@
+// SPDX-License-Identifier: GPL-2.0-only
+// Based on the S9 pin mapping in REF/atlantian-main/board and S9_SCH.pdf.
+/dts-v1/;
+#include "s9-base.dtsi"

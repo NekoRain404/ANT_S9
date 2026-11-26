@@ -1,0 +1,23 @@
+// SPDX-License-Identifier: GPL-2.0-only
+/dts-v1/;
+#include "s9-base.dtsi"
+
+&amba {
+	/* Expose only when the matching design has been configured before boot. */
+	clock_counters: gpio@41200000 {
+		compatible = "xlnx,xps-gpio-1.00.a";
+		reg = <0x41200000 0x10000>;
+		clocks = <&clkc 15>;
+		gpio-controller;
+		#gpio-cells = <2>;
+		assigned-clocks = <&clkc 15>;
+		assigned-clock-rates = <50000000>;
+		xlnx,gpio-width = <32>;
+		xlnx,gpio2-width = <32>;
+		xlnx,is-dual = <1>;
+		xlnx,all-inputs = <1>;
+		xlnx,all-inputs-2 = <1>;
+		xlnx,tri-default = <0xffffffff>;
+		xlnx,tri-default-2 = <0xffffffff>;
+	};
+};
